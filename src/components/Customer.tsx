@@ -33,9 +33,11 @@ export function Customer({ customer, x, y }: CustomerProps) {
       <g transform="translate(-7, -7)">
         <User size={14} color="white" strokeWidth={2.5} />
       </g>
-      {/* Overlay ClipboardList cuando el cliente está pidiendo su orden */}
+      {/* Overlay ClipboardList cuando el cliente está pidiendo su orden.
+          Posicionado en el cuadrante superior-izquierdo del cliente para no
+          chocar con el texto OCUPADA (esquina sup-der de la mesa). */}
       {isOrdering && (
-        <g transform="translate(7, -16)">
+        <g transform="translate(-9, -8)">
           <rect
             x={-7}
             y={-7}

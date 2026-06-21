@@ -13,10 +13,10 @@ import type { CustomerStage } from '../types';
 
 // Mesero slots: rectángulos (no círculos) para distinguirlos claramente de los clientes.
 const MESERO_SLOTS = [
-  { x: 184, y: 102, w: 28, h: 28 },
-  { x: 216, y: 102, w: 28, h: 28 },
-  { x: 248, y: 102, w: 28, h: 28 },
-  { x: 280, y: 102, w: 28, h: 28 },
+  { x: 184, y: 96, w: 32, h: 32 },
+  { x: 220, y: 96, w: 32, h: 32 },
+  { x: 256, y: 96, w: 32, h: 32 },
+  { x: 292, y: 96, w: 32, h: 32 },
 ];
 
 export function RestaurantView() {
@@ -49,7 +49,7 @@ export function RestaurantView() {
   }, [snapshot.customers]);
 
   return (
-    <div className="restaurant-view">
+    <div className="w-full max-w-230 aspect-820/520 overflow-hidden rounded-xl border border-border bg-bg-elev text-text shadow-elev">
       <svg
         viewBox={`0 0 ${layout.viewBox.w} ${layout.viewBox.h}`}
         width="100%"
@@ -121,22 +121,22 @@ export function RestaurantView() {
         {/* Estación de mesero: slots como RECTÁNGULOS (no círculos) para distinguirlos de los clientes */}
         <g>
           <rect
-            x={170}
-            y={60}
-            width={145}
-            height={80}
+            x={168}
+            y={50}
+            width={172}
+            height={102}
             rx={10}
             ry={10}
             fill="rgba(56, 189, 248, 0.06)"
             stroke="rgba(56, 189, 248, 0.4)"
             strokeWidth={1.5}
           />
-          <g transform={`translate(${178}, ${66})`}>
+          <g transform={`translate(${176}, ${56})`}>
             <FaUserTie size={14} color="rgba(186, 230, 253, 0.95)" />
           </g>
           <text
-            x={198}
-            y={78}
+            x={196}
+            y={68}
             fontSize={12}
             fontWeight={600}
             fill="rgba(186, 230, 253, 0.95)"
@@ -144,8 +144,8 @@ export function RestaurantView() {
             Meseros
           </text>
           <text
-            x={308}
-            y={78}
+            x={332}
+            y={68}
             fontSize={12}
             textAnchor="end"
             fill="rgba(186, 230, 253, 0.7)"
@@ -188,7 +188,7 @@ export function RestaurantView() {
                 {/* Etiqueta M{n} debajo del slot (siempre visible) */}
                 <text
                   x={cx}
-                  y={s.y + s.h + 12}
+                  y={s.y + s.h + 14}
                   textAnchor="middle"
                   fontSize={10}
                   fontWeight={700}

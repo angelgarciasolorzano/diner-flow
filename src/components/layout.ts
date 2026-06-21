@@ -26,11 +26,11 @@ export interface Table {
 const VIEW_W = 820;
 const VIEW_H = 520;
 
-// 8 mesas en 4 columnas × 2 filas.
-const TABLE_W = 90;
-const TABLE_H = 56;
-const TABLES_COL_X = [120, 240, 360, 480];
-const TABLES_ROW_Y = [200, 290];
+// 8 mesas en 4 columnas × 2 filas (tamaño amplio para que el texto sea legible).
+const TABLE_W = 104;
+const TABLE_H = 68;
+const TABLES_COL_X = [108, 232, 356, 480];
+const TABLES_ROW_Y = [196, 296];
 
 function buildTables(): Table[] {
   const tables: Table[] = [];
@@ -113,7 +113,16 @@ export function positionForCustomer(
       return { x: 60 + idx * 24, y: 390 };
     }
     case 'paying': {
-      return { x: 510, y: 430 };
+      // Distribuir al cliente pagando en uno de los slots de caja, para que
+      // se vea claramente DENTRO de la card de Cajas.
+      const slotCount = layout.cashierSlots.length;
+      if (slotCount === 0) return { x: 200, y: 430 };
+      const slotIndex =
+        customer.id
+          .split('')
+          .reduce((acc, ch) => acc + ch.charCodeAt(0), 0) % slotCount;
+      const slot = layout.cashierSlots[slotIndex];
+      return { x: slot.x, y: slot.y };
     }
     case 'leaving':
       return { x: layout.exit.x, y: layout.exit.y };

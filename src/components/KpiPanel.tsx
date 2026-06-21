@@ -19,6 +19,13 @@ function formatClock(min: number): string {
   return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
 }
 
+const TONE_VALUE_CLASS: Record<'good' | 'warn' | 'bad' | 'neutral', string> = {
+  good: 'text-good',
+  warn: 'text-warn',
+  bad: 'text-bad',
+  neutral: 'text-text-strong',
+};
+
 function KpiCard({
   title,
   value,
@@ -30,11 +37,18 @@ function KpiCard({
   hint?: string;
   tone?: 'good' | 'warn' | 'bad' | 'neutral';
 }) {
+  const toneClass = TONE_VALUE_CLASS[tone ?? 'neutral'];
   return (
-    <div className={`kpi-card tone-${tone ?? 'neutral'}`}>
-      <span className="kpi-title">{title}</span>
-      <strong className="kpi-value">{value}</strong>
-      {hint && <span className="kpi-hint">{hint}</span>}
+    <div className="flex flex-col gap-1 rounded-[10px] border border-border bg-bg-elev px-3.5 py-3">
+      <span className="text-[11px] uppercase tracking-[0.5px] text-text-muted">
+        {title}
+      </span>
+      <strong
+        className={`text-[22px] font-semibold tabular-nums tracking-[-0.4px] ${toneClass}`}
+      >
+        {value}
+      </strong>
+      {hint && <span className="text-[11px] text-text-muted">{hint}</span>}
     </div>
   );
 }
@@ -49,8 +63,8 @@ export function KpiPanel() {
     : 0;
 
   return (
-    <div className="kpi-panel">
-      <div className="kpi-cards">
+    <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-2 gap-2.5">
         <KpiCard
           title="Clientes en sistema (L)"
           value={kpis.customersInSystem.toString()}
@@ -74,7 +88,7 @@ export function KpiPanel() {
         />
       </div>
 
-      <div className="kpi-charts">
+      <div className="grid grid-cols-2 gap-2.5">
         <Sparkline
           label="Cola en cajas"
           data={series}

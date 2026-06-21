@@ -68,18 +68,19 @@ export function TableComponent({ index, table, occupied, occupantStage }: TableP
           <CheckCircle2 size={16} color="#6ee7b7" strokeWidth={2.2} />
         )}
       </g>
-      {/* Etiqueta M{n} */}
+      {/* Etiqueta M{n} (esquina inferior izquierda, fuera del centro donde se sienta el cliente y
+          del label "PIDE"/"COME" que va justo debajo del cliente) */}
       <text
-        x={table.x + table.w / 2}
-        y={table.y + table.h / 2 + 4}
-        textAnchor="middle"
+        x={table.x + 8}
+        y={table.y + table.h - 8}
+        textAnchor="start"
         fontSize={14}
         fontWeight={700}
         fill={textColor}
       >
         M{index + 1}
       </text>
-      {/* Etiqueta de estado (LIBRE / OCUPADA) */}
+      {/* Etiqueta de estado (LIBRE / OCUPADA), esquina superior derecha */}
       <text
         x={table.x + table.w - 8}
         y={table.y + 18}

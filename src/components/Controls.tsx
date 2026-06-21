@@ -14,16 +14,17 @@ interface SliderRowProps {
 
 function SliderRow({ label, min, max, step = 1, value, onChange, unit }: SliderRowProps) {
   return (
-    <div className="slider-row">
-      <div className="slider-label">
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-baseline justify-between text-[13px]">
         <span>{label}</span>
-        <strong>
+        <strong className="text-[14px] text-text-strong tabular-nums">
           {value}
           {unit ?? ''}
         </strong>
       </div>
       <input
         type="range"
+        className="slider"
         min={min}
         max={max}
         step={step}
@@ -40,8 +41,10 @@ export function Controls() {
   const setArrivalRate = useSimulationStore((s) => s.setArrivalRate);
 
   return (
-    <div className="controls-panel">
-      <h3>Parámetros</h3>
+    <div className="flex flex-col gap-3.5 rounded-xl border border-border bg-bg-elev p-4.5">
+      <h3 className="mb-1 text-[13px] uppercase tracking-[0.6px] text-text-muted">
+        Parámetros
+      </h3>
       <SliderRow
         label="Mesas"
         min={2}

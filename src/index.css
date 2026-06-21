@@ -1,76 +1,122 @@
-:root {
-  /* Colores base */
-  --text: #cbd5e1;
-  --text-strong: #f1f5f9;
-  --text-muted: #94a3b8;
-  --bg: #0b0d12;
-  --bg-elev: #11141b;
-  --bg-elev-2: #161a23;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.18);
-  --accent: #38bdf8;
-  --accent-strong: #0ea5e9;
-  --accent-bg: rgba(56, 189, 248, 0.12);
-  --good: #10b981;
-  --warn: #f59e0b;
-  --bad: #ef4444;
-  --shadow:
-    rgba(0, 0, 0, 0.4) 0 10px 25px -10px,
-    rgba(0, 0, 0, 0.25) 0 4px 10px -4px;
+@import "tailwindcss";
+
+/* Design tokens del proyecto.
+   El prefijo `--color-*` los expone como utilities de Tailwind (bg-bg, text-text-strong, etc.). */
+@theme {
+  /* Surfaces & texto */
+  --color-bg:            #0b0d12;
+  --color-bg-elev:       #11141b;
+  --color-bg-elev-2:     #161a23;
+  --color-text:          #cbd5e1;
+  --color-text-strong:   #f1f5f9;
+  --color-text-muted:    #94a3b8;
+
+  /* Borders */
+  --color-border:        rgb(255 255 255 / 0.08);
+  --color-border-strong: rgb(255 255 255 / 0.18);
+
+  /* Accents */
+  --color-accent:        #38bdf8;
+  --color-accent-strong: #0ea5e9;
+  --color-accent-bg:     rgb(56 189 248 / 0.12);
+
+  /* Status */
+  --color-good:          #10b981;
+  --color-warn:          #f59e0b;
+  --color-bad:           #ef4444;
 
   /* Tipografía */
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, 'SF Mono', Consolas, monospace;
+  --font-sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Consolas, monospace;
 
-  font: 14px/1.5 var(--sans);
-  letter-spacing: 0.1px;
-  color: var(--text);
-  background: var(--bg);
-  color-scheme: dark;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
+  /* Sombra elevada (sustituye var(--shadow) de la versión anterior) */
+  --shadow-elev:
+    rgba(0, 0, 0, 0.4) 0 10px 25px -10px,
+    rgba(0, 0, 0, 0.25) 0 4px 10px -4px;
 }
 
+/* Override de tokens para modo claro del sistema operativo. */
 @media (prefers-color-scheme: light) {
   :root {
-    --text: #475569;
-    --text-strong: #0f172a;
-    --text-muted: #64748b;
-    --bg: #f1f5f9;
-    --bg-elev: #ffffff;
-    --bg-elev-2: #f8fafc;
-    --border: rgba(15, 23, 42, 0.08);
-    --border-strong: rgba(15, 23, 42, 0.18);
-    --accent: #0284c7;
-    --accent-strong: #0369a1;
-    --accent-bg: rgba(2, 132, 199, 0.08);
+    --color-bg:            #f1f5f9;
+    --color-bg-elev:       #ffffff;
+    --color-bg-elev-2:     #f8fafc;
+    --color-text:          #475569;
+    --color-text-strong:   #0f172a;
+    --color-text-muted:    #64748b;
+    --color-border:        rgb(15 23 42 / 0.08);
+    --color-border-strong: rgb(15 23 42 / 0.18);
+    --color-accent:        #0284c7;
+    --color-accent-strong: #0369a1;
+    --color-accent-bg:     rgb(2 132 199 / 0.08);
   }
 }
 
-* {
-  box-sizing: border-box;
+/* Resets base y tipografía por defecto. */
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    min-height: 100svh;
+    font: 14px/1.5 var(--font-sans);
+    color: var(--color-text);
+    background: var(--color-bg);
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    color: var(--color-text-strong);
+    margin: 0;
+  }
+  button {
+    font-family: inherit;
+    font-size: inherit;
+    cursor: pointer;
+  }
+
+  /* Track del range slider (los pseudo-elementos del thumb van en @utility slider). */
+  input[type='range'] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--color-bg-elev-2);
+    outline: none;
+  }
 }
 
-body {
-  margin: 0;
-  min-height: 100svh;
-}
-
-h1,
-h2,
-h3 {
-  font-family: var(--sans);
-  font-weight: 600;
-  color: var(--text-strong);
-  margin: 0;
-}
-
-button {
-  font-family: inherit;
-  font-size: inherit;
-  cursor: pointer;
-}
-
-input[type='range'] {
-  width: 100%;
+/* Thumb del range slider. Tailwind no tiene utilities para pseudo-elementos
+   ::-webkit-slider-thumb / ::-moz-range-thumb; este @utility aplica con
+   className="slider" en el <input type="range">. */
+@utility slider {
+  &::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 9999px;
+    background: var(--color-accent);
+    border: 2px solid var(--color-bg-elev);
+    cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+  &::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+  }
+  &::-moz-range-thumb {
+    width: 1rem;
+    height: 1rem;
+    border-radius: 9999px;
+    background: var(--color-accent);
+    border: 2px solid var(--color-bg-elev);
+    cursor: pointer;
+  }
 }

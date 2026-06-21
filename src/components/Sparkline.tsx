@@ -23,11 +23,13 @@ export function Sparkline({ data, dataKey, color, label, isUtilization }: Sparkl
   // Recortamos la serie a los últimos N puntos para que sea fluida.
   const trimmed = data.slice(-120);
   return (
-    <div className="sparkline">
-      <div className="sparkline-header">
-        <span className="sparkline-label">{label}</span>
+    <div className="rounded-[10px] border border-border bg-bg-elev px-3 py-2.5">
+      <div className="mb-1.5 flex items-center justify-between">
+        <span className="text-[11px] uppercase tracking-[0.5px] text-text-muted">
+          {label}
+        </span>
       </div>
-      <div className="sparkline-chart">
+      <div className="h-14 w-full">
         <ResponsiveContainer width="100%" height={56}>
           <LineChart data={trimmed} margin={{ top: 4, right: 0, left: 0, bottom: 0 }}>
             <XAxis dataKey="t" hide />
