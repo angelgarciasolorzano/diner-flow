@@ -1,6 +1,6 @@
 // Vista principal: SVG del restaurante con mesas, cocina, cajas y clientes animados.
 
-import { useMemo, type ComponentType } from 'react';
+import { useMemo } from 'react';
 import { ChefHat, CreditCard } from 'lucide-react';
 import { FaUserTie } from 'react-icons/fa';
 import { useSimulationStore } from '../store/useSimulationStore';
@@ -9,22 +9,12 @@ import { TableComponent } from './Table';
 import { ResourceStation } from './ResourceStation';
 import { layout, positionForCustomer, labelForStage } from './layout';
 
-// Adapter para que FaUserTie (que usa fill en vez de stroke) encaje
-// en la API común de ResourceStation.
-const FaUserTieIcon: ComponentType<{
-  size?: number;
-  color?: string;
-  strokeWidth?: number;
-}> = (props) => (
-  <FaUserTie size={props.size ?? 14} color={props.color ?? 'white'} />
-);
-
-// Posiciones de los slots de mesero dentro de su box (170, 60, 140, 80).
+// Mesero slots: rectángulos (no círculos) para distinguirlos claramente de los clientes.
 const MESERO_SLOTS = [
-  { x: 195, y: 115 },
-  { x: 222, y: 115 },
-  { x: 249, y: 115 },
-  { x: 276, y: 115 },
+  { x: 184, y: 102, w: 28, h: 28 },
+  { x: 216, y: 102, w: 28, h: 28 },
+  { x: 248, y: 102, w: 28, h: 28 },
+  { x: 280, y: 102, w: 28, h: 28 },
 ];
 
 export function RestaurantView() {
@@ -115,22 +105,65 @@ export function RestaurantView() {
           markerEnd="url(#arrow)"
         />
 
-        {/* Estación de mesero */}
-        <ResourceStation
-          title="Mesero"
-          x={170}
-          y={60}
-          w={140}
-          h={80}
-          slots={MESERO_SLOTS.map((s) => ({ x: s.x, y: s.y }))}
-          snapshot={snapshot.resources.mesero}
-          slotColor="#38bdf8"
-          Icon={FaUserTieIcon}
-          iconColor="white"
-          headerColor="rgba(186, 230, 253, 0.95)"
-          bgFill="rgba(56, 189, 248, 0.06)"
-          borderColor="rgba(56, 189, 248, 0.35)"
-        />
+        {/* Estación de mesero: slots como RECTÁNGULOS (no círculos) para distinguirlos de los clientes */}
+        <g>
+          <rect
+            x={170}
+            y={60}
+            width={145}
+            height={80}
+            rx={10}
+            ry={10}
+            fill="rgba(56, 189, 248, 0.06)"
+            stroke="rgba(56, 189, 248, 0.4)"
+            strokeWidth={1.5}
+          />
+          <g transform={`translate(${178}, ${66})`}>
+            <FaUserTie size={14} color="rgba(186, 230, 253, 0.95)" />
+          </g>
+          <text
+            x={198}
+            y={78}
+            fontSize={12}
+            fontWeight={600}
+            fill="rgba(186, 230, 253, 0.95)"
+          >
+            Meseros
+          </text>
+          <text
+            x={308}
+            y={78}
+            fontSize={12}
+            textAnchor="end"
+            fill="rgba(186, 230, 253, 0.7)"
+          >
+            {snapshot.resources.mesero.busy}/{snapshot.resources.mesero.capacity}
+          </text>
+          {MESERO_SLOTS.slice(0, snapshot.resources.mesero.capacity).map((s, i) => {
+            const occupied = i < snapshot.resources.mesero.busy;
+            return (
+              <g key={i}>
+                <rect
+                  x={s.x}
+                  y={s.y}
+                  width={s.w}
+                  height={s.h}
+                  rx={5}
+                  ry={5}
+                  fill={occupied ? '#38bdf8' : 'rgba(56, 189, 248, 0.12)'}
+                  stroke={occupied ? '#0ea5e9' : 'rgba(56, 189, 248, 0.5)'}
+                  strokeWidth={1.5}
+                />
+                <g transform={`translate(${s.x + s.w / 2 - 9}, ${s.y + s.h / 2 - 9})`}>
+                  <FaUserTie
+                    size={18}
+                    color={occupied ? 'white' : 'rgba(186, 230, 253, 0.55)'}
+                  />
+                </g>
+              </g>
+            );
+          })}
+        </g>
 
         {/* Cocina */}
         <ResourceStation
