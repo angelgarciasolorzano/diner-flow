@@ -1,11 +1,31 @@
 // Vista principal: SVG del restaurante con mesas, cocina, cajas y clientes animados.
 
-import { useMemo } from 'react';
+import { useMemo, type ComponentType } from 'react';
+import { ChefHat, CreditCard } from 'lucide-react';
+import { FaUserTie } from 'react-icons/fa';
 import { useSimulationStore } from '../store/useSimulationStore';
 import { Customer } from './Customer';
 import { TableComponent } from './Table';
 import { ResourceStation } from './ResourceStation';
 import { layout, positionForCustomer, labelForStage } from './layout';
+
+// Adapter para que FaUserTie (que usa fill en vez de stroke) encaje
+// en la API común de ResourceStation.
+const FaUserTieIcon: ComponentType<{
+  size?: number;
+  color?: string;
+  strokeWidth?: number;
+}> = (props) => (
+  <FaUserTie size={props.size ?? 14} color={props.color ?? 'white'} />
+);
+
+// Posiciones de los slots de mesero dentro de su box (170, 60, 140, 80).
+const MESERO_SLOTS = [
+  { x: 195, y: 115 },
+  { x: 222, y: 115 },
+  { x: 249, y: 115 },
+  { x: 276, y: 115 },
+];
 
 export function RestaurantView() {
   const snapshot = useSimulationStore((s) => s.snapshot);
@@ -96,57 +116,21 @@ export function RestaurantView() {
         />
 
         {/* Estación de mesero */}
-        <g>
-          <rect
-            x={170}
-            y={60}
-            width={130}
-            height={80}
-            rx={10}
-            ry={10}
-            fill="rgba(56, 189, 248, 0.06)"
-            stroke="rgba(56, 189, 248, 0.35)"
-            strokeWidth={1.5}
-          />
-          <text x={180} y={78} fontSize={12} fontWeight={600} fill="rgba(186, 230, 253, 0.95)">
-            Mesero
-          </text>
-          <text
-            x={295}
-            y={78}
-            fontSize={12}
-            textAnchor="end"
-            fill="rgba(186, 230, 253, 0.7)"
-          >
-            {snapshot.resources.mesero.busy}/{snapshot.resources.mesero.capacity}
-          </text>
-          {/* Slots de meseros (hasta 4) con un ícono de persona dentro */}
-          {[0, 1, 2, 3].slice(0, snapshot.resources.mesero.capacity).map((i) => {
-            const occupied = i < snapshot.resources.mesero.busy;
-            return (
-              <g key={i}>
-                <circle
-                  cx={195 + i * 24}
-                  cy={115}
-                  r={9}
-                  fill={occupied ? '#38bdf8' : 'rgba(56, 189, 248, 0.10)'}
-                  stroke={occupied ? '#38bdf8' : 'rgba(56, 189, 248, 0.45)'}
-                  strokeWidth={1.5}
-                />
-                {/* Cabeza del mesero */}
-                <circle cx={195 + i * 24} cy={113} r={2.4} fill="rgba(255,255,255,0.9)" />
-                {/* Cuerpo */}
-                <path
-                  d={`M ${195 + i * 24 - 4} 119 Q ${195 + i * 24} 115 ${195 + i * 24 + 4} 119`}
-                  stroke="rgba(255,255,255,0.9)"
-                  strokeWidth={1.3}
-                  fill="none"
-                  strokeLinecap="round"
-                />
-              </g>
-            );
-          })}
-        </g>
+        <ResourceStation
+          title="Mesero"
+          x={170}
+          y={60}
+          w={140}
+          h={80}
+          slots={MESERO_SLOTS.map((s) => ({ x: s.x, y: s.y }))}
+          snapshot={snapshot.resources.mesero}
+          slotColor="#38bdf8"
+          Icon={FaUserTieIcon}
+          iconColor="white"
+          headerColor="rgba(186, 230, 253, 0.95)"
+          bgFill="rgba(56, 189, 248, 0.06)"
+          borderColor="rgba(56, 189, 248, 0.35)"
+        />
 
         {/* Cocina */}
         <ResourceStation
@@ -158,6 +142,11 @@ export function RestaurantView() {
           slots={layout.cookSlots}
           snapshot={snapshot.resources.cocinero}
           slotColor="#f97316"
+          Icon={ChefHat}
+          iconColor="white"
+          headerColor="rgba(254, 215, 170, 0.95)"
+          bgFill="rgba(249, 115, 22, 0.06)"
+          borderColor="rgba(249, 115, 22, 0.35)"
         />
 
         {/* Mesas */}
@@ -171,49 +160,21 @@ export function RestaurantView() {
         </g>
 
         {/* Cajas */}
-        <g>
-          <rect
-            x={60}
-            y={400}
-            width={460}
-            height={70}
-            rx={10}
-            ry={10}
-            fill="rgba(255,255,255,0.04)"
-            stroke="rgba(255,255,255,0.18)"
-            strokeWidth={1.5}
-          />
-          <text x={70} y={418} fontSize={12} fontWeight={600} fill="currentColor" opacity={0.85}>
-            Cajas
-          </text>
-          <text
-            x={515}
-            y={418}
-            fontSize={12}
-            textAnchor="end"
-            fill="currentColor"
-            opacity={0.7}
-          >
-            {snapshot.resources.caja.busy}/{snapshot.resources.caja.capacity}
-          </text>
-          {layout.cashierSlots
-            .slice(0, snapshot.resources.caja.capacity)
-            .map((s, i) => {
-              const occupied = i < snapshot.resources.caja.busy;
-              return (
-                <g key={i}>
-                  <circle
-                    cx={s.x}
-                    cy={s.y}
-                    r={11}
-                    fill={occupied ? '#a855f7' : 'rgba(255,255,255,0.08)'}
-                    stroke={occupied ? '#a855f7' : 'rgba(255,255,255,0.25)'}
-                    strokeWidth={1.5}
-                  />
-                </g>
-              );
-            })}
-        </g>
+        <ResourceStation
+          title="Cajas"
+          x={60}
+          y={400}
+          w={460}
+          h={70}
+          slots={layout.cashierSlots}
+          snapshot={snapshot.resources.caja}
+          slotColor="#a855f7"
+          Icon={CreditCard}
+          iconColor="white"
+          headerColor="rgba(233, 213, 255, 0.95)"
+          bgFill="rgba(168, 85, 247, 0.06)"
+          borderColor="rgba(168, 85, 247, 0.35)"
+        />
 
         {/* Salida */}
         <text x={760} y={395} fontSize={12} fill="rgba(255,255,255,0.55)">
