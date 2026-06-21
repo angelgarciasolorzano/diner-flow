@@ -45,21 +45,21 @@ export function Controls() {
       <SliderRow
         label="Mesas"
         min={2}
-        max={16}
+        max={8}
         value={params.numMesas}
         onChange={(n) => setCapacity('mesa', n)}
       />
       <SliderRow
         label="Meseros"
         min={1}
-        max={6}
+        max={4}
         value={params.numMeseros}
         onChange={(n) => setCapacity('mesero', n)}
       />
       <SliderRow
         label="Cocineros"
         min={1}
-        max={6}
+        max={3}
         value={params.numCocineros}
         onChange={(n) => setCapacity('cocinero', n)}
       />
@@ -72,8 +72,8 @@ export function Controls() {
       />
       <SliderRow
         label="Tasa de llegada λ"
-        min={5}
-        max={60}
+        min={2}
+        max={10}
         value={params.arrivalRatePerHour}
         onChange={setArrivalRate}
         unit=" /h"

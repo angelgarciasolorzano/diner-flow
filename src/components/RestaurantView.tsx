@@ -82,14 +82,14 @@ export function RestaurantView() {
         />
 
         {/* Etiqueta ENTRADA */}
-        <text x={40} y={50} fontSize={12} fill="rgba(255,255,255,0.55)">
+        <text x={40} y={150} fontSize={12} fill="rgba(255,255,255,0.55)">
           ENTRADA
         </text>
         <line
-          x1={40}
-          y1={60}
-          x2={80}
-          y2={60}
+          x1={50}
+          y1={158}
+          x2={50}
+          y2={168}
           stroke="rgba(255,255,255,0.4)"
           strokeWidth={1.5}
           markerEnd="url(#arrow)"
@@ -100,27 +100,52 @@ export function RestaurantView() {
           <rect
             x={170}
             y={60}
-            width={110}
-            height={70}
+            width={130}
+            height={80}
             rx={10}
             ry={10}
-            fill="rgba(255,255,255,0.04)"
-            stroke="rgba(255,255,255,0.18)"
+            fill="rgba(56, 189, 248, 0.06)"
+            stroke="rgba(56, 189, 248, 0.35)"
             strokeWidth={1.5}
           />
-          <text x={180} y={78} fontSize={12} fontWeight={600} fill="currentColor" opacity={0.85}>
+          <text x={180} y={78} fontSize={12} fontWeight={600} fill="rgba(186, 230, 253, 0.95)">
             Mesero
           </text>
           <text
-            x={275}
+            x={295}
             y={78}
             fontSize={12}
             textAnchor="end"
-            fill="currentColor"
-            opacity={0.7}
+            fill="rgba(186, 230, 253, 0.7)"
           >
             {snapshot.resources.mesero.busy}/{snapshot.resources.mesero.capacity}
           </text>
+          {/* Slots de meseros (hasta 4) con un ícono de persona dentro */}
+          {[0, 1, 2, 3].slice(0, snapshot.resources.mesero.capacity).map((i) => {
+            const occupied = i < snapshot.resources.mesero.busy;
+            return (
+              <g key={i}>
+                <circle
+                  cx={195 + i * 24}
+                  cy={115}
+                  r={9}
+                  fill={occupied ? '#38bdf8' : 'rgba(56, 189, 248, 0.10)'}
+                  stroke={occupied ? '#38bdf8' : 'rgba(56, 189, 248, 0.45)'}
+                  strokeWidth={1.5}
+                />
+                {/* Cabeza del mesero */}
+                <circle cx={195 + i * 24} cy={113} r={2.4} fill="rgba(255,255,255,0.9)" />
+                {/* Cuerpo */}
+                <path
+                  d={`M ${195 + i * 24 - 4} 119 Q ${195 + i * 24} 115 ${195 + i * 24 + 4} 119`}
+                  stroke="rgba(255,255,255,0.9)"
+                  strokeWidth={1.3}
+                  fill="none"
+                  strokeLinecap="round"
+                />
+              </g>
+            );
+          })}
         </g>
 
         {/* Cocina */}

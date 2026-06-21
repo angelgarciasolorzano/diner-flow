@@ -74,17 +74,19 @@ export function positionForCustomer(
   switch (customer.stage) {
     case 'arriving':
     case 'waiting_waiter': {
+      // Cola de mesero: hilera horizontal justo debajo de la caja del mesero (y > 140).
       const idx = resources.mesero.queueIds.indexOf(customer.id);
-      // Si está siendo atendido por mesero, la cola no lo incluye; lo mandamos al service spot.
       if (idx === -1) {
-        return { x: layout.meseroStation.x, y: layout.meseroStation.y };
+        return { x: 40 + layout.meseroStation.x, y: layout.meseroStation.y + 80 };
       }
-      return { x: 60 + idx * 22, y: 80 };
+      return { x: 50 + idx * 24, y: 175 };
     }
     case 'ordering': {
-      return { x: layout.meseroStation.x, y: layout.meseroStation.y };
+      // Siendo atendido por un mesero: junto a la caja del mesero, debajo de los slots.
+      return { x: 155, y: 175 };
     }
     case 'waiting_food': {
+      // Cola de cocina: hilera a la izquierda de la cocina.
       const idx = resources.cocinero.queueIds.indexOf(customer.id);
       if (idx === -1) {
         // En servicio (cocinando)
@@ -93,17 +95,13 @@ export function positionForCustomer(
       return { x: 540 - idx * 22, y: 130 + (idx % 2) * 18 };
     }
     case 'cooking': {
-      // Si hay N cocineros ocupados, lo asignamos al slot correspondiente.
-      // Como no sabemos qué cocinero está ocupado por quién, usamos tableIndex? No, no tiene.
-      // Solución simple: posición fija de "cocinando".
       return { x: 580, y: 100 };
     }
     case 'waiting_mesa': {
-      // Cola de espera para mesa (junto a las mesas, en hilera).
-      // Usamos el orden en la cola de mesas.
+      // Cola de mesas: entre las dos filas de mesas (y ≈ 270).
       const idx = resources.mesa.queueIds.indexOf(customer.id);
-      if (idx === -1) return { x: 140, y: 250 };
-      return { x: 70 + idx * 22, y: 260 };
+      if (idx === -1) return { x: 140, y: 270 };
+      return { x: 70 + idx * 22, y: 270 };
     }
     case 'eating': {
       const i = customer.tableIndex ?? 0;
@@ -111,14 +109,15 @@ export function positionForCustomer(
       return { x: t.x + t.w / 2, y: t.y + t.h / 2 };
     }
     case 'waiting_cashier': {
+      // Cola de cajas: hilera arriba de la caja (y < 400).
       const idx = resources.caja.queueIds.indexOf(customer.id);
       if (idx === -1) {
-        return { x: 480, y: 430 };
+        return { x: 480, y: 390 };
       }
-      return { x: 60 + idx * 22, y: 430 };
+      return { x: 60 + idx * 24, y: 390 };
     }
     case 'paying': {
-      return { x: 500, y: 430 };
+      return { x: 510, y: 430 };
     }
     case 'leaving':
       return { x: layout.exit.x, y: layout.exit.y };
@@ -167,5 +166,31 @@ export function labelForStage(stage: Customer['stage']): string {
       return 'Pagando';
     case 'leaving':
       return 'Saliendo';
+  }
+}
+
+/** Abreviatura corta de la etapa para mostrar como etiqueta en SVG. */
+export function abbrevForStage(stage: Customer['stage']): string {
+  switch (stage) {
+    case 'arriving':
+      return 'LLEGA';
+    case 'waiting_waiter':
+      return 'ESP·MES';
+    case 'ordering':
+      return 'PIDE';
+    case 'waiting_food':
+      return 'ESP·COC';
+    case 'cooking':
+      return 'COCINA';
+    case 'waiting_mesa':
+      return 'ESP·MESA';
+    case 'eating':
+      return 'COME';
+    case 'waiting_cashier':
+      return 'ESP·CAJA';
+    case 'paying':
+      return 'PAGA';
+    case 'leaving':
+      return 'SALE';
   }
 }

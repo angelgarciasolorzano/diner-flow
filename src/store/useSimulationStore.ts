@@ -90,7 +90,7 @@ export const useSimulationStore = create<State & Actions>((set, get) => {
     setSpeed: (s) => set({ speed: s }),
     setArrivalRate: (perHour) => {
       const { sim, params } = get();
-      const clamped = Math.max(1, Math.min(120, perHour));
+      const clamped = Math.max(1, Math.min(10, perHour));
       sim.params.arrivalRatePerHour = clamped;
       set({ params: { ...params, arrivalRatePerHour: clamped } });
     },
