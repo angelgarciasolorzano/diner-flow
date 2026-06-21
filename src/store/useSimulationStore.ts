@@ -23,6 +23,10 @@ export interface Snapshot {
   resources: Record<ResourceKind, ResourceSnapshot>;
   kpis: Kpis;
   series: TimeSeriesPoint[];
+  /** ID del cliente sentado en cada mesa (null si libre), index = tableIndex. */
+  tableOccupants: (string | null)[];
+  /** Capacidad actual de mesas (para no renderizar mesas que no existen). */
+  numMesas: number;
 }
 
 interface State {

@@ -210,10 +210,10 @@ export function RestaurantView() {
           borderColor="rgba(249, 115, 22, 0.35)"
         />
 
-        {/* Mesas */}
+        {/* Mesas (solo las que existen en el motor) */}
         <g>
-          {layout.tables.map((t, i) => {
-            const isOccupied = i < snapshot.resources.mesa.busy;
+          {layout.tables.slice(0, snapshot.numMesas).map((t, i) => {
+            const isOccupied = snapshot.tableOccupants[i] !== null;
             return (
               <TableComponent key={i} index={i} table={t} occupied={isOccupied} />
             );

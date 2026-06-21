@@ -135,6 +135,8 @@ export class Simulation {
     resources: Record<ResourceKind, ResourceSnapshot>;
     kpis: Kpis;
     series: TimeSeriesPoint[];
+    tableOccupants: (string | null)[];
+    numMesas: number;
   } {
     // Acumular utilización hasta el reloj actual antes de calcular las KPIs.
     this.meseros.accumulateUtilization(this.clock);
@@ -161,6 +163,8 @@ export class Simulation {
       resources,
       kpis,
       series: this.series.slice(),
+      tableOccupants: this.tables.slice(),
+      numMesas: this.mesas.capacity,
     };
   }
 
@@ -288,17 +292,17 @@ export class Simulation {
     const resourceKind = this.resourceFor(event.serviceStage);
     const pool = this.pool(resourceKind);
 
-    // Liberar el recurso de este cliente. Si había cola, promueve al siguiente.
-    const promotedId = pool.release();
-    if (resourceKind === 'mesa') {
-      const idx = this.tables.indexOf(customer.id);
-      if (idx >= 0) this.tables[idx] = null;
-    }
-    if (promotedId) {
-      const promoted = this.customers.get(promotedId);
-      if (promoted) {
-        const wait = this.clock - promoted.stageStartedAt;
-        this.resumeService(promoted, event.serviceStage, wait);
+    // Para mesa NO liberamos aquí: la liberación y la promoción del siguiente
+    // 'waiting_table' se hace de forma atómica en `releaseMesaAndAdvance`
+    // (la promoción es especial: el promovido NO está comiendo, va a waiting_waiter).
+    if (resourceKind !== 'mesa') {
+      const promotedId = pool.release();
+      if (promotedId) {
+        const promoted = this.customers.get(promotedId);
+        if (promoted) {
+          const wait = this.clock - promoted.stageStartedAt;
+          this.resumeService(promoted, event.serviceStage, wait);
+        }
       }
     }
 
@@ -389,13 +393,16 @@ export class Simulation {
   /**
    * Libera la mesa del cliente y, si había alguien en cola de mesa
    * ('waiting_table'), lo sienta y le pide un mesero.
+   * Este es el ÚNICO punto donde se libera una mesa (evita doble release).
    */
   private releaseMesaAndAdvance(customer: Customer): void {
-    const idx = customer.tableIndex;
-    if (idx !== undefined && this.tables[idx] === customer.id) {
+    // Limpiar el slot de la mesa (buscamos por id por si tableIndex quedó sucio).
+    const idx = this.tables.indexOf(customer.id);
+    if (idx >= 0) {
       this.tables[idx] = null;
     }
     customer.tableIndex = undefined;
+    // Liberar la mesa. Si hay alguien en cola, promover.
     const promotedId = this.mesas.release();
     if (promotedId) {
       const promoted = this.customers.get(promotedId);

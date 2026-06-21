@@ -86,8 +86,14 @@ export function positionForCustomer(
     case 'ordering':
     case 'eating': {
       // Sentado en su mesa (todas estas etapas pasan en la misma mesa).
-      const i = customer.tableIndex ?? 0;
-      const t = layout.tables[i] ?? layout.tables[0];
+      // Si por alguna razón no tiene tableIndex válido, mandamos al cliente
+      // a un punto neutral fuera del grid de mesas para no superponerlo
+      // visualmente sobre otro cliente.
+      const i = customer.tableIndex;
+      if (i === undefined || i < 0 || i >= layout.tables.length) {
+        return { x: 50, y: 480 };
+      }
+      const t = layout.tables[i];
       return { x: t.x + t.w / 2, y: t.y + t.h / 2 };
     }
     case 'waiting_food':
