@@ -2,11 +2,11 @@
 
 export type CustomerStage =
   | 'arriving'
+  | 'waiting_table'
   | 'waiting_waiter'
   | 'ordering'
   | 'waiting_food'
   | 'cooking'
-  | 'waiting_mesa'
   | 'eating'
   | 'waiting_cashier'
   | 'paying'

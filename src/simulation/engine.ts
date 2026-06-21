@@ -208,13 +208,25 @@ export class Simulation {
     };
     this.customers.set(event.customerId, customer);
     this.scheduleNextArrival(event.time);
-    this.requestResource(
-      customer,
-      'waiting_waiter',
-      'mesero',
-      'ordering',
-      this.params.orderingTime,
-    );
+    // Primero: intentar asignar una mesa. Si hay, sentar al cliente y pasar a esperar mesero.
+    // Si no, queda en 'waiting_table' (en la entrada, haciendo cola para mesa).
+    if (this.mesas.tryAssign(customer.id)) {
+      this.assignTableIndex(customer);
+      customer.stage = 'waiting_waiter';
+      customer.stageStartedAt = this.clock;
+      this.requestMesero(customer);
+    } else {
+      customer.stage = 'waiting_table';
+      customer.stageStartedAt = this.clock;
+    }
+  }
+
+  /** Pide un mesero para un cliente ya sentado. Si hay libre, empieza 'ordering'; si no, queda en 'waiting_waiter'. */
+  private requestMesero(customer: Customer): void {
+    const pool = this.pool('mesero');
+    if (pool.tryAssign(customer.id)) {
+      this.startService(customer, 'ordering', this.params.orderingTime, 0);
+    }
   }
 
   /**
@@ -321,7 +333,7 @@ export class Simulation {
         this.startService(customer, 'cooking', this.params.cookingTime, wait);
         break;
       case 'eating':
-        this.assignMesaAndEat(customer, wait);
+        this.startService(customer, 'eating', this.params.eatingTime, wait);
         break;
       case 'paying':
         this.startService(customer, 'paying', this.params.paymentTime, wait);
@@ -335,7 +347,7 @@ export class Simulation {
   ): void {
     switch (event.serviceStage) {
       case 'ordering':
-        // Terminó de pedir → ir a la cocina.
+        // Terminó de pedir → enviar orden a cocina (sigue sentado en su mesa).
         this.requestResource(
           customer,
           'waiting_food',
@@ -345,11 +357,13 @@ export class Simulation {
         );
         break;
       case 'cooking':
-        // Comida lista → ir a sentarse (esperar mesa).
-        this.assignMesaOrQueue(customer);
+        // Comida lista → comer en su mesa (no cambia de mesa).
+        this.startService(customer, 'eating', this.params.eatingTime, 0);
         break;
       case 'eating':
-        // Terminó de comer → ir a pagar.
+        // Terminó de comer → liberar mesa (promoviendo al siguiente en cola de mesa)
+        // y luego ir a pagar.
+        this.releaseMesaAndAdvance(customer);
         this.requestResource(
           customer,
           'waiting_cashier',
@@ -372,20 +386,27 @@ export class Simulation {
     }
   }
 
-  private assignMesaOrQueue(customer: Customer): void {
-    if (this.mesas.tryAssign(customer.id)) {
-      this.assignTableIndex(customer);
-      this.startService(customer, 'eating', this.params.eatingTime, 0);
-    } else {
-      // Queda en cola para una mesa (etapa distinta de "eating").
-      customer.stage = 'waiting_mesa';
-      customer.stageStartedAt = this.clock;
+  /**
+   * Libera la mesa del cliente y, si había alguien en cola de mesa
+   * ('waiting_table'), lo sienta y le pide un mesero.
+   */
+  private releaseMesaAndAdvance(customer: Customer): void {
+    const idx = customer.tableIndex;
+    if (idx !== undefined && this.tables[idx] === customer.id) {
+      this.tables[idx] = null;
     }
-  }
-
-  private assignMesaAndEat(customer: Customer, wait: number): void {
-    this.assignTableIndex(customer);
-    this.startService(customer, 'eating', this.params.eatingTime, wait);
+    customer.tableIndex = undefined;
+    const promotedId = this.mesas.release();
+    if (promotedId) {
+      const promoted = this.customers.get(promotedId);
+      if (promoted) {
+        // Sentamos al promovido y le pedimos mesero.
+        this.assignTableIndex(promoted);
+        promoted.stage = 'waiting_waiter';
+        promoted.stageStartedAt = this.clock;
+        this.requestMesero(promoted);
+      }
+    }
   }
 
   private assignTableIndex(customer: Customer): void {
@@ -410,7 +431,12 @@ export class Simulation {
       } else if (kind === 'cocinero') {
         this.startService(customer, 'cooking', this.params.cookingTime, wait);
       } else if (kind === 'mesa') {
-        this.assignMesaAndEat(customer, wait);
+        // Subimos capacidad de mesa: sentar al siguiente 'waiting_table' y pedir mesero.
+        this.assignTableIndex(customer);
+        customer.stage = 'waiting_waiter';
+        customer.stageStartedAt = this.clock;
+        this.requestMesero(customer);
+        void wait;
       } else if (kind === 'caja') {
         this.startService(customer, 'paying', this.params.paymentTime, wait);
       }

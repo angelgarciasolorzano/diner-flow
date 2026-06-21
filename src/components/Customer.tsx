@@ -1,8 +1,9 @@
 // Un cliente en SVG: círculo coloreado por etapa con un ícono User de lucide-react
 // adentro y etiqueta abreviada debajo, animado con framer-motion.
+// Cuando está en 'ordering' (pidiendo al mesero) muestra un ClipboardList encima.
 
 import { motion } from 'framer-motion';
-import { User } from 'lucide-react';
+import { ClipboardList, User } from 'lucide-react';
 import type { Customer as CustomerModel } from '../types';
 import { abbrevForStage, colorForStage } from './layout';
 
@@ -15,6 +16,7 @@ interface CustomerProps {
 export function Customer({ customer, x, y }: CustomerProps) {
   const color = colorForStage(customer.stage);
   const label = abbrevForStage(customer.stage);
+  const isOrdering = customer.stage === 'ordering';
   return (
     <motion.g
       initial={false}
@@ -31,6 +33,25 @@ export function Customer({ customer, x, y }: CustomerProps) {
       <g transform="translate(-7, -7)">
         <User size={14} color="white" strokeWidth={2.5} />
       </g>
+      {/* Overlay ClipboardList cuando el cliente está pidiendo su orden */}
+      {isOrdering && (
+        <g transform="translate(7, -16)">
+          <rect
+            x={-7}
+            y={-7}
+            width={14}
+            height={14}
+            rx={3}
+            ry={3}
+            fill="white"
+            stroke="rgba(0,0,0,0.6)"
+            strokeWidth={0.8}
+          />
+          <g transform="translate(-5, -5)">
+            <ClipboardList size={10} color="#1f2937" strokeWidth={2.5} />
+          </g>
+        </g>
+      )}
       <text
         x={0}
         y={28}

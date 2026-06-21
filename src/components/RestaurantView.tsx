@@ -1,6 +1,7 @@
 // Vista principal: SVG del restaurante con mesas, cocina, cajas y clientes animados.
 
 import { useMemo } from 'react';
+import { motion } from 'framer-motion';
 import { ChefHat, CreditCard } from 'lucide-react';
 import { FaUserTie } from 'react-icons/fa';
 import { useSimulationStore } from '../store/useSimulationStore';
@@ -141,25 +142,52 @@ export function RestaurantView() {
           </text>
           {MESERO_SLOTS.slice(0, snapshot.resources.mesero.capacity).map((s, i) => {
             const occupied = i < snapshot.resources.mesero.busy;
+            const cx = s.x + s.w / 2;
+            const cy = s.y + s.h / 2;
             return (
               <g key={i}>
-                <rect
-                  x={s.x}
-                  y={s.y}
-                  width={s.w}
-                  height={s.h}
-                  rx={5}
-                  ry={5}
-                  fill={occupied ? '#38bdf8' : 'rgba(56, 189, 248, 0.12)'}
-                  stroke={occupied ? '#0ea5e9' : 'rgba(56, 189, 248, 0.5)'}
-                  strokeWidth={1.5}
-                />
-                <g transform={`translate(${s.x + s.w / 2 - 9}, ${s.y + s.h / 2 - 9})`}>
-                  <FaUserTie
-                    size={18}
-                    color={occupied ? 'white' : 'rgba(186, 230, 253, 0.55)'}
+                <motion.g
+                  animate={occupied ? { scale: [1, 1.06, 1] } : { scale: 1 }}
+                  transition={
+                    occupied
+                      ? { duration: 1.6, repeat: Infinity, ease: 'easeInOut' }
+                      : { duration: 0.2 }
+                  }
+                  style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+                >
+                  <rect
+                    x={s.x}
+                    y={s.y}
+                    width={s.w}
+                    height={s.h}
+                    rx={5}
+                    ry={5}
+                    fill={occupied ? '#38bdf8' : 'rgba(56, 189, 248, 0.12)'}
+                    stroke={occupied ? '#0ea5e9' : 'rgba(56, 189, 248, 0.5)'}
+                    strokeWidth={1.5}
                   />
-                </g>
+                  <g transform={`translate(${cx - 9}, ${cy - 9})`}>
+                    <FaUserTie
+                      size={18}
+                      color={occupied ? 'white' : 'rgba(186, 230, 253, 0.55)'}
+                    />
+                  </g>
+                </motion.g>
+                {/* Etiqueta M{n} debajo del slot (siempre visible) */}
+                <text
+                  x={cx}
+                  y={s.y + s.h + 12}
+                  textAnchor="middle"
+                  fontSize={10}
+                  fontWeight={700}
+                  fill={
+                    occupied
+                      ? 'rgba(186, 230, 253, 0.95)'
+                      : 'rgba(186, 230, 253, 0.45)'
+                  }
+                >
+                  M{i + 1}
+                </text>
               </g>
             );
           })}
