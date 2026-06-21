@@ -9,6 +9,7 @@ import { Customer } from './Customer';
 import { TableComponent } from './Table';
 import { ResourceStation } from './ResourceStation';
 import { layout, positionForCustomer, labelForStage } from './layout';
+import type { CustomerStage } from '../types';
 
 // Mesero slots: rectángulos (no círculos) para distinguirlos claramente de los clientes.
 const MESERO_SLOTS = [
@@ -29,6 +30,17 @@ export function RestaurantView() {
     }
     return map;
   }, [snapshot]);
+
+  // Etapa del occupant de cada mesa (para el badge sobre la mesa).
+  const tableOccupantStage = useMemo(() => {
+    const map = new Map<number, CustomerStage>();
+    for (const c of snapshot.customers) {
+      if (c.tableIndex !== undefined && c.tableIndex < snapshot.numMesas) {
+        map.set(c.tableIndex, c.stage);
+      }
+    }
+    return map;
+  }, [snapshot.customers, snapshot.numMesas]);
 
   const stagesPresent = useMemo(() => {
     const set = new Set<string>();
@@ -214,8 +226,15 @@ export function RestaurantView() {
         <g>
           {layout.tables.slice(0, snapshot.numMesas).map((t, i) => {
             const isOccupied = snapshot.tableOccupants[i] !== null;
+            const occupantStage = tableOccupantStage.get(i) as CustomerStage | undefined;
             return (
-              <TableComponent key={i} index={i} table={t} occupied={isOccupied} />
+              <TableComponent
+                key={i}
+                index={i}
+                table={t}
+                occupied={isOccupied}
+                occupantStage={occupantStage}
+              />
             );
           })}
         </g>
