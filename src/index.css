@@ -1,111 +1,122 @@
-:root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+@import "tailwindcss";
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+/* Design tokens del proyecto.
+   El prefijo `--color-*` los expone como utilities de Tailwind (bg-bg, text-text-strong, etc.). */
+@theme {
+  /* Surfaces & texto */
+  --color-bg:            #0b0d12;
+  --color-bg-elev:       #11141b;
+  --color-bg-elev-2:     #161a23;
+  --color-text:          #cbd5e1;
+  --color-text-strong:   #f1f5f9;
+  --color-text-muted:    #94a3b8;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  /* Borders */
+  --color-border:        rgb(255 255 255 / 0.08);
+  --color-border-strong: rgb(255 255 255 / 0.18);
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  /* Accents */
+  --color-accent:        #38bdf8;
+  --color-accent-strong: #0ea5e9;
+  --color-accent-bg:     rgb(56 189 248 / 0.12);
+
+  /* Status */
+  --color-good:          #10b981;
+  --color-warn:          #f59e0b;
+  --color-bad:           #ef4444;
+
+  /* Tipografía */
+  --font-sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Consolas, monospace;
+
+  /* Sombra elevada (sustituye var(--shadow) de la versión anterior) */
+  --shadow-elev:
+    rgba(0, 0, 0, 0.4) 0 10px 25px -10px,
+    rgba(0, 0, 0, 0.25) 0 4px 10px -4px;
 }
 
-@media (prefers-color-scheme: dark) {
+/* Override de tokens para modo claro del sistema operativo. */
+@media (prefers-color-scheme: light) {
   :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
+    --color-bg:            #f1f5f9;
+    --color-bg-elev:       #ffffff;
+    --color-bg-elev-2:     #f8fafc;
+    --color-text:          #475569;
+    --color-text-strong:   #0f172a;
+    --color-text-muted:    #64748b;
+    --color-border:        rgb(15 23 42 / 0.08);
+    --color-border-strong: rgb(15 23 42 / 0.18);
+    --color-accent:        #0284c7;
+    --color-accent-strong: #0369a1;
+    --color-accent-bg:     rgb(2 132 199 / 0.08);
   }
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-}
+/* Resets base y tipografía por defecto. */
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    min-height: 100svh;
+    font: 14px/1.5 var(--font-sans);
+    color: var(--color-text);
+    background: var(--color-bg);
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    color: var(--color-text-strong);
+    margin: 0;
+  }
+  button {
+    font-family: inherit;
+    font-size: inherit;
+    cursor: pointer;
+  }
 
-body {
-  margin: 0;
-}
-
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
+  /* Track del range slider (los pseudo-elementos del thumb van en @utility slider). */
+  input[type='range'] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--color-bg-elev-2);
+    outline: none;
   }
 }
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
+
+/* Thumb del range slider. Tailwind no tiene utilities para pseudo-elementos
+   ::-webkit-slider-thumb / ::-moz-range-thumb; este @utility aplica con
+   className="slider" en el <input type="range">. */
+@utility slider {
+  &::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 9999px;
+    background: var(--color-accent);
+    border: 2px solid var(--color-bg-elev);
+    cursor: pointer;
+    transition: transform 0.15s ease;
   }
-}
-p {
-  margin: 0;
-}
-
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+  &::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+  }
+  &::-moz-range-thumb {
+    width: 1rem;
+    height: 1rem;
+    border-radius: 9999px;
+    background: var(--color-accent);
+    border: 2px solid var(--color-bg-elev);
+    cursor: pointer;
+  }
 }
