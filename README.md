@@ -96,8 +96,8 @@ Para más detalle sobre arquitectura y convenciones, consultá [CLAUDE.md](CLAUD
 **Integrantes:**
 
 - Angel Noé García Solórzano
-- María Fernanda López Pérez
-- Carlos Eduardo Ramírez Torres
+- Jouly Eisven González Alvarenga
+- Guillermo Ernesto Castillo
 
 ### Resumen del proyecto
 
