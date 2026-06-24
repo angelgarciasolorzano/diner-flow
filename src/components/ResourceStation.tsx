@@ -1,30 +1,19 @@
-// Estación de recurso (cocina o conjunto de cajas).
-// Muestra capacidad y un ícono por cada unidad ocupada.
-
 import type { ComponentType } from 'react';
 import type { ResourceSnapshot } from '../types';
 
 interface ResourceStationProps {
   title: string;
-  /** Posición y tamaño del rectángulo principal. */
   x: number;
   y: number;
   w: number;
   h: number;
-  /** Snapshots de cada slot individual (1 entrada = 1 "cocinero" o "caja"). */
   slots: { x: number; y: number }[];
   snapshot: ResourceSnapshot;
-  /** Color de los slots. */
   slotColor: string;
-  /** Ícono a renderizar dentro de cada slot (componente lucide/react-icons). */
   Icon: ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
-  /** Color del ícono (típicamente blanco o un tono claro). */
   iconColor?: string;
-  /** Color del header (texto + ícono del título). */
   headerColor?: string;
-  /** Tono del fondo del box. */
   bgFill?: string;
-  /** Color del borde. */
   borderColor?: string;
 }
 
@@ -56,7 +45,6 @@ export function ResourceStation({
         stroke={borderColor}
         strokeWidth={1.5}
       />
-      {/* Ícono del header */}
       <g transform={`translate(${x + 8}, ${y + 6})`}>
         <Icon size={14} color={headerColor} strokeWidth={2.2} />
       </g>

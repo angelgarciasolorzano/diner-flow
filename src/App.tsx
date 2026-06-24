@@ -1,5 +1,3 @@
-// Componente raíz: layout de la app + loop RAF que alimenta la simulación.
-
 import { useEffect } from 'react';
 import { useSimulationStore } from './store/useSimulationStore';
 import { Controls } from './components/Controls';

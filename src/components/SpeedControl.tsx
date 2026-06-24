@@ -1,5 +1,3 @@
-// Controles de tiempo: play/pausa, selector de velocidad, reset.
-
 import { useSimulationStore, type SpeedOption } from '../store/useSimulationStore';
 
 const SPEEDS: SpeedOption[] = [1, 5, 20, 60];

@@ -1,5 +1,3 @@
-// Vista principal: SVG del restaurante con mesas, cocina, cajas y clientes animados.
-
 import { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { ChefHat, CreditCard } from 'lucide-react';
@@ -11,7 +9,6 @@ import { ResourceStation } from './ResourceStation';
 import { layout, positionForCustomer, labelForStage } from './layout';
 import type { CustomerStage } from '../types';
 
-// Mesero slots: rectángulos (no círculos) para distinguirlos claramente de los clientes.
 const MESERO_SLOTS = [
   { x: 184, y: 96, w: 32, h: 32 },
   { x: 220, y: 96, w: 32, h: 32 },
@@ -22,7 +19,6 @@ const MESERO_SLOTS = [
 export function RestaurantView() {
   const snapshot = useSimulationStore((s) => s.snapshot);
 
-  // Posiciones de cada cliente en el SVG (memoizadas por snapshot).
   const positions = useMemo(() => {
     const map = new Map<string, { x: number; y: number }>();
     for (const c of snapshot.customers) {
@@ -31,7 +27,6 @@ export function RestaurantView() {
     return map;
   }, [snapshot]);
 
-  // Etapa del occupant de cada mesa (para el badge sobre la mesa).
   const tableOccupantStage = useMemo(() => {
     const map = new Map<number, CustomerStage>();
     for (const c of snapshot.customers) {
@@ -88,7 +83,6 @@ export function RestaurantView() {
           </marker>
         </defs>
 
-        {/* Fondo */}
         <rect
           x={0}
           y={0}
@@ -104,7 +98,6 @@ export function RestaurantView() {
           fill="url(#grid)"
         />
 
-        {/* Etiqueta ENTRADA */}
         <text x={40} y={150} fontSize={12} fill="rgba(255,255,255,0.55)">
           ENTRADA
         </text>
@@ -118,7 +111,6 @@ export function RestaurantView() {
           markerEnd="url(#arrow)"
         />
 
-        {/* Estación de mesero: slots como RECTÁNGULOS (no círculos) para distinguirlos de los clientes */}
         <g>
           <rect
             x={168}
@@ -185,7 +177,6 @@ export function RestaurantView() {
                     />
                   </g>
                 </motion.g>
-                {/* Etiqueta M{n} debajo del slot (siempre visible) */}
                 <text
                   x={cx}
                   y={s.y + s.h + 14}
@@ -205,7 +196,6 @@ export function RestaurantView() {
           })}
         </g>
 
-        {/* Cocina */}
         <ResourceStation
           title="Cocina"
           x={layout.kitchen.x}
@@ -222,7 +212,6 @@ export function RestaurantView() {
           borderColor="rgba(249, 115, 22, 0.35)"
         />
 
-        {/* Mesas (solo las que existen en el motor) */}
         <g>
           {layout.tables.slice(0, snapshot.numMesas).map((t, i) => {
             const isOccupied = snapshot.tableOccupants[i] !== null;
@@ -239,7 +228,6 @@ export function RestaurantView() {
           })}
         </g>
 
-        {/* Cajas */}
         <ResourceStation
           title="Cajas"
           x={60}
@@ -256,12 +244,10 @@ export function RestaurantView() {
           borderColor="rgba(168, 85, 247, 0.35)"
         />
 
-        {/* Salida */}
         <text x={760} y={395} fontSize={12} fill="rgba(255,255,255,0.55)">
           SALIDA →
         </text>
 
-        {/* Clientes */}
         <g>
           {snapshot.customers.map((c) => {
             const pos = positions.get(c.id);
@@ -270,7 +256,6 @@ export function RestaurantView() {
           })}
         </g>
 
-        {/* Leyenda inferior */}
         <Legend stages={stagesPresent} />
       </svg>
     </div>

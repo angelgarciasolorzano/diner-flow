@@ -1,5 +1,3 @@
-// Smoke test del motor con el nuevo flujo (mesa al llegar).
-
 import { Simulation } from './src/simulation/engine';
 import { defaultParams } from './src/simulation/presets';
 

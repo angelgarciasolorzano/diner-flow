@@ -1,7 +1,3 @@
-// Una mesa en SVG: muestra LIBRE / OCUPADA con íconos y colores distintos.
-// Cuando está ocupada, muestra además un badge según la etapa en la que
-// está el cliente sentado (esperando mesero, esperando comida, comiendo).
-
 import { motion } from 'framer-motion';
 import { Bell, CheckCircle2, Coffee, Soup } from 'lucide-react';
 import type { CustomerStage } from '../types';
@@ -21,7 +17,6 @@ interface Badge {
   pulse: boolean;
 }
 
-/** Mapea la etapa del occupant a un badge que se muestra sobre la mesa. */
 function badgeFor(stage: CustomerStage | undefined): Badge | null {
   switch (stage) {
     case 'waiting_waiter':
@@ -31,7 +26,7 @@ function badgeFor(stage: CustomerStage | undefined): Badge | null {
       return { Icon: Soup, label: 'ESP·COMIDA', color: '#fed7aa', pulse: true };
     case 'ordering':
     case 'eating':
-      return null; // ya hay cliente encima con su ClipboardList / círculo verde
+      return null;
     default:
       return null;
   }
@@ -60,7 +55,6 @@ export function TableComponent({ index, table, occupied, occupantStage }: TableP
         stroke={border}
         strokeWidth={2}
       />
-      {/* Ícono grande: taza de café si está ocupada (alguien come/be ahí), check si libre */}
       <g transform={`translate(${table.x + 8}, ${table.y + 8})`}>
         {occupied ? (
           <Coffee size={16} color="#fde68a" strokeWidth={2.2} />
@@ -68,8 +62,6 @@ export function TableComponent({ index, table, occupied, occupantStage }: TableP
           <CheckCircle2 size={16} color="#6ee7b7" strokeWidth={2.2} />
         )}
       </g>
-      {/* Etiqueta M{n} (esquina inferior izquierda, fuera del centro donde se sienta el cliente y
-          del label "PIDE"/"COME" que va justo debajo del cliente) */}
       <text
         x={table.x + 8}
         y={table.y + table.h - 8}
@@ -80,7 +72,6 @@ export function TableComponent({ index, table, occupied, occupantStage }: TableP
       >
         M{index + 1}
       </text>
-      {/* Etiqueta de estado (LIBRE / OCUPADA), esquina superior derecha */}
       <text
         x={table.x + table.w - 8}
         y={table.y + 18}
@@ -92,7 +83,6 @@ export function TableComponent({ index, table, occupied, occupantStage }: TableP
       >
         {status}
       </text>
-      {/* Badge de etapa del occupant (solo si aplica) — flotando ARRIBA de la mesa */}
       {badge && (
         <g transform={`translate(${table.x + table.w / 2}, ${table.y - 20})`}>
           <motion.g
@@ -103,7 +93,6 @@ export function TableComponent({ index, table, occupied, occupantStage }: TableP
                 : { duration: 0.2 }
             }
           >
-            {/* Pill de fondo */}
             <rect
               x={-38}
               y={-11}
@@ -115,11 +104,9 @@ export function TableComponent({ index, table, occupied, occupantStage }: TableP
               stroke={badge.color}
               strokeWidth={1.2}
             />
-            {/* Ícono */}
             <g transform="translate(-30, -6)">
               <badge.Icon size={12} color={badge.color} strokeWidth={2.4} />
             </g>
-            {/* Texto */}
             <text
               x={4}
               y={3}

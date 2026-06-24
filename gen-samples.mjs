@@ -1,20 +1,4 @@
-// Genera 3 muestras de 40 clientes cada una, ejecutando el motor real del proyecto
-// y registrando, por cliente, los tiempos exactos de cada etapa.
-// NO modifica código del proyecto. Solo lee el motor y exporta un JSON.
-//
-// Salida: samples.json
-// {
-//   "bajo":   { seed, lambda, params, clientes: [ { n, tLlegada, ..., tSistema } ] },
-//   "medio":  { ... },
-//   "alto":   { ... }
-// }
-
 import { Simulation } from './src/simulation/engine.ts';
-
-// Implementación del motor paralela a src/simulation/engine.ts, pero con
-// instrumentación: emite un log con cada transición de etapa y cada release.
-// Se reusa la MISMA RNG (mulberry32 + exponencial + triangular) y los mismos
-// pools (FIFO + release-and-promote) y la misma lógica de promoción de mesa.
 
 import { createRng, exponential, triangular } from './src/simulation/distributions.ts';
 import { ResourcePool } from './src/simulation/resources.ts';
@@ -42,7 +26,6 @@ class InstrumentedSim {
     return id;
   }
 
-  // -------- scheduling --------
   push(ev) { this.events.push(ev); this.events.sort((a, b) => a.t - b.t); }
   pop()    { return this.events.shift(); }
   peek()   { return this.events[0]; }
@@ -53,13 +36,11 @@ class InstrumentedSim {
     this.push({ type: 'A', t: from + dt, cid: null });
   }
 
-  // -------- logging --------
   log(cid, stage, extra = {}) {
     if (!this.logs.has(cid)) this.logs.set(cid, []);
     this.logs.get(cid).push({ t: this.clock, stage, ...extra });
   }
 
-  // -------- handlers (replica 1:1 de engine.ts) --------
   handleArrival() {
     const cid = this._newCid();
     const customer = {
@@ -181,12 +162,10 @@ class InstrumentedSim {
   }
 
   finishedIds() {
-    // cliente que ya tiene 'leaving' en su log
     return [...this.logs.entries()].filter(([, log]) => log.at(-1).stage === 'leaving').map(([id]) => id);
   }
 
   buildSample(n) {
-    // toma los primeros n clientes que salieron
     const ids = [...this.logs.keys()].sort((a, b) => {
       const la = this.logs.get(a).find((e) => e.stage === 'arriving').t;
       const lb = this.logs.get(b).find((e) => e.stage === 'arriving').t;
@@ -200,13 +179,10 @@ class InstrumentedSim {
       nro++;
       const get = (s) => log.find((e) => e.stage === s);
       const tArr = get('arriving').t;
-      // Espera en cola para mesa
       const wt = log.find((e) => e.stage === 'waiting_table');
       const tMesaOK = wt ? this._tAfter(wt.t, log, 'waiting_waiter') : tArr;
       const tEspMesa = tMesaOK - tArr;
-      // Espera mesero
       const wm = log.find((e) => e.stage === 'waiting_waiter' && e.qlen !== undefined);
-      // en realidad, después de mesa viene waiting_waiter; si inmediatamente hay 'ordering' fue 0
       const tEspMesero = ev_w_between(log, 'waiting_waiter', 'ordering');
       const tOrdering = ev_w_between(log, 'ordering', 'waiting_food');
       const tEspCocina = ev_w_between(log, 'waiting_food', 'cooking');
@@ -248,7 +224,6 @@ class InstrumentedSim {
 }
 
 function ev_w_between(log, a, b) {
-  // tiempo en etapa `a` (esperando el servicio) antes de pasar a `b`
   const ea = log.find((e) => e.stage === a);
   if (!ea) return 0;
   const eb = log.find((e) => e.t >= ea.t && e.stage === b);
@@ -258,7 +233,6 @@ function ev_w_between(log, a, b) {
 
 function round(x) { return Math.round(x * 10) / 10; }
 function fmtHora(t) {
-  // 0 min = 11:00 am
   const base = 11 * 60;
   const total = base + t;
   const h = Math.floor(total / 60) % 24;
@@ -286,7 +260,6 @@ const scenarios = [
 const out = {};
 for (const sc of scenarios) {
   const sim = new InstrumentedSim({ ...baseParams, arrivalRatePerHour: sc.lambda }, sc.seed);
-  // correr "el día": lo necesario para sacar 40 clientes
   for (let t = 0; t < 60 * 24; t += 1) sim.runUntil(t + 1);
   const rows = sim.buildSample(40);
   out[sc.name] = {
