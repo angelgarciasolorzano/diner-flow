@@ -1,5 +1,3 @@
-// Panel de controles: sliders para recursos y tasa de llegada.
-
 import { useSimulationStore } from '../store/useSimulationStore';
 
 interface SliderRowProps {

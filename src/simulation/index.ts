@@ -1,4 +1,3 @@
-// Barrel del módulo de simulación.
 export { Simulation } from './engine';
 export { ResourcePool } from './resources';
 export { createRng, exponential, triangular } from './distributions';

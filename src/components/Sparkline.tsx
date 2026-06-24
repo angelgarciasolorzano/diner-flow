@@ -1,5 +1,3 @@
-// Mini gráfico de serie temporal con Recharts.
-
 import {
   ResponsiveContainer,
   LineChart,
@@ -15,12 +13,10 @@ interface SparklineProps {
   dataKey: keyof TimeSeriesPoint;
   color: string;
   label: string;
-  /** Si es utilización (0..1) o cuenta (≥0). Afecta el dominio. */
   isUtilization?: boolean;
 }
 
 export function Sparkline({ data, dataKey, color, label, isUtilization }: SparklineProps) {
-  // Recortamos la serie a los últimos N puntos para que sea fluida.
   const trimmed = data.slice(-120);
   return (
     <div className="rounded-[10px] border border-border bg-bg-elev px-3 py-2.5">

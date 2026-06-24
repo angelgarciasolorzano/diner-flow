@@ -1,9 +1,6 @@
 @import "tailwindcss";
 
-/* Design tokens del proyecto.
-   El prefijo `--color-*` los expone como utilities de Tailwind (bg-bg, text-text-strong, etc.). */
 @theme {
-  /* Surfaces & texto */
   --color-bg:            #0b0d12;
   --color-bg-elev:       #11141b;
   --color-bg-elev-2:     #161a23;
@@ -11,31 +8,25 @@
   --color-text-strong:   #f1f5f9;
   --color-text-muted:    #94a3b8;
 
-  /* Borders */
   --color-border:        rgb(255 255 255 / 0.08);
   --color-border-strong: rgb(255 255 255 / 0.18);
 
-  /* Accents */
   --color-accent:        #38bdf8;
   --color-accent-strong: #0ea5e9;
   --color-accent-bg:     rgb(56 189 248 / 0.12);
 
-  /* Status */
   --color-good:          #10b981;
   --color-warn:          #f59e0b;
   --color-bad:           #ef4444;
 
-  /* Tipografía */
   --font-sans: system-ui, 'Segoe UI', Roboto, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', Consolas, monospace;
 
-  /* Sombra elevada (sustituye var(--shadow) de la versión anterior) */
   --shadow-elev:
     rgba(0, 0, 0, 0.4) 0 10px 25px -10px,
     rgba(0, 0, 0, 0.25) 0 4px 10px -4px;
 }
 
-/* Override de tokens para modo claro del sistema operativo. */
 @media (prefers-color-scheme: light) {
   :root {
     --color-bg:            #f1f5f9;
@@ -52,7 +43,6 @@
   }
 }
 
-/* Resets base y tipografía por defecto. */
 @layer base {
   * {
     box-sizing: border-box;
@@ -81,7 +71,6 @@
     cursor: pointer;
   }
 
-  /* Track del range slider (los pseudo-elementos del thumb van en @utility slider). */
   input[type='range'] {
     appearance: none;
     -webkit-appearance: none;
@@ -93,9 +82,6 @@
   }
 }
 
-/* Thumb del range slider. Tailwind no tiene utilities para pseudo-elementos
-   ::-webkit-slider-thumb / ::-moz-range-thumb; este @utility aplica con
-   className="slider" en el <input type="range">. */
 @utility slider {
   &::-webkit-slider-thumb {
     -webkit-appearance: none;

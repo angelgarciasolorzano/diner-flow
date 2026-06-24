@@ -1,5 +1,3 @@
-// Panel de KPIs: tarjetas grandes + sparklines.
-
 import { useSimulationStore } from '../store/useSimulationStore';
 import { Sparkline } from './Sparkline';
 

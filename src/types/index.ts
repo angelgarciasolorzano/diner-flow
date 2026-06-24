@@ -1,5 +1,3 @@
-// Tipos compartidos entre el motor DES y la UI.
-
 export type CustomerStage =
   | 'arriving'
   | 'waiting_table'
@@ -17,10 +15,10 @@ export type ResourceKind = 'mesero' | 'cocinero' | 'mesa' | 'caja';
 export interface Customer {
   id: string;
   stage: CustomerStage;
-  arrivedAt: number; // tiempo sim (min)
-  stageStartedAt: number; // cuándo entró a la etapa actual
-  tableIndex?: number; // mesa asignada mientras come
-  finishedAt?: number; // cuándo salió del sistema
+  arrivedAt: number;
+  stageStartedAt: number;
+  tableIndex?: number;
+  finishedAt?: number;
   totalTimeInSystem?: number;
 }
 
@@ -59,7 +57,6 @@ export interface SimulationParams {
   numMeseros: number;
   numCocineros: number;
   numCajas: number;
-  // Distribuciones (triangular): [min, mode, max] en minutos
   orderingTime: [number, number, number];
   cookingTime: [number, number, number];
   eatingTime: [number, number, number];

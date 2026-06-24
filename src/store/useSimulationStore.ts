@@ -1,8 +1,3 @@
-// Store Zustand que:
-//  - mantiene la instancia de Simulation (no reactiva)
-//  - expone el snapshot derivado para que React lo consuma
-//  - controla play/pause/reset/velocidad y los parámetros en vivo.
-
 import { create } from 'zustand';
 import { Simulation } from '../simulation';
 import { defaultParams } from '../simulation/presets';
@@ -23,9 +18,7 @@ export interface Snapshot {
   resources: Record<ResourceKind, ResourceSnapshot>;
   kpis: Kpis;
   series: TimeSeriesPoint[];
-  /** ID del cliente sentado en cada mesa (null si libre), index = tableIndex. */
   tableOccupants: (string | null)[];
-  /** Capacidad actual de mesas (para no renderizar mesas que no existen). */
   numMesas: number;
 }
 
@@ -34,9 +27,7 @@ interface State {
   isPlaying: boolean;
   speed: SpeedOption;
   snapshot: Snapshot;
-  // El motor vive fuera del estado reactivo para no serializarlo en cada tick.
   sim: Simulation;
-  // Acumulador de tiempo real (ms) para mantener el ritmo sim/real.
   _lastTickWallMs: number;
   _lastSampleSimMin: number;
 }
@@ -49,13 +40,11 @@ interface Actions {
   setSpeed: (s: SpeedOption) => void;
   setArrivalRate: (perHour: number) => void;
   setCapacity: (kind: ResourceKind, n: number) => void;
-  /** Avanza la simulación hasta el tiempo real actual (lo llama el RAF loop). */
   tick: (wallMs: number) => void;
 }
 
 const initialParams = { ...defaultParams };
 
-// Snapshot inicial vacío.
 function makeInitialSnapshot(sim: Simulation): Snapshot {
   return sim.snapshot();
 }
@@ -79,7 +68,6 @@ export const useSimulationStore = create<State & Actions>((set, get) => {
       const { sim, params } = get();
       sim.params.arrivalRatePerHour = params.arrivalRatePerHour;
       sim.reset();
-      // Aplicar capacidades actuales a la simulación recién creada.
       sim.setCapacity('mesero', params.numMeseros);
       sim.setCapacity('cocinero', params.numCocineros);
       sim.setCapacity('mesa', params.numMesas);
@@ -120,12 +108,11 @@ export const useSimulationStore = create<State & Actions>((set, get) => {
         return;
       }
       const dtWallSec = (wallMs - _lastTickWallMs) / 1000;
-      const dtSimMin = (dtWallSec * speed) / 60; // minutos simulados
+      const dtSimMin = (dtWallSec * speed) / 60;
 
       const target = sim.clock + dtSimMin;
       sim.runUntil(target);
 
-      // Muestrear series cada ~0.5 min simulados.
       let nextSample = _lastSampleSimMin;
       if (sim.clock - _lastSampleSimMin > 0.5) {
         sim.sampleSeries();

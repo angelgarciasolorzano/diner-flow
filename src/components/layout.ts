@@ -1,6 +1,3 @@
-// Layout del restaurante (coordenadas SVG).
-// Centralizamos las posiciones aquí para que cambiar la distribución sea fácil.
-
 import type { Customer, ResourceKind, ResourceSnapshot } from '../types';
 
 export interface RestaurantLayout {
@@ -10,9 +7,8 @@ export interface RestaurantLayout {
   cookSlots: { x: number; y: number }[];
   cashierArea: { x: number; y: number };
   cashierSlots: { x: number; y: number }[];
-  tables: Table[]; // index = tableIndex
+  tables: Table[];
   exit: { x: number; y: number };
-  /** Ancho/alto del viewBox del SVG. */
   viewBox: { w: number; h: number };
 }
 
@@ -26,7 +22,6 @@ export interface Table {
 const VIEW_W = 820;
 const VIEW_H = 520;
 
-// 8 mesas en 4 columnas × 2 filas (tamaño amplio para que el texto sea legible).
 const TABLE_W = 104;
 const TABLE_H = 68;
 const TABLES_COL_X = [108, 232, 356, 480];
@@ -47,7 +42,6 @@ function buildTables(): Table[] {
   return tables;
 }
 
-// Hasta 4 cajas y 4 cocineros visuales.
 const CASHIER_SLOT_X = [180, 260, 340, 420];
 const COOK_SLOT_X = [640, 690, 740, 790];
 
@@ -63,10 +57,6 @@ export const layout: RestaurantLayout = {
   viewBox: { w: VIEW_W, h: VIEW_H },
 };
 
-/**
- * Devuelve la posición visual (x, y) de un cliente según su etapa y el snapshot
- * de los recursos (para colocar las colas en orden FIFO).
- */
 export function positionForCustomer(
   customer: Customer,
   resources: Record<ResourceKind, ResourceSnapshot>,
@@ -74,10 +64,8 @@ export function positionForCustomer(
   switch (customer.stage) {
     case 'arriving':
     case 'waiting_table': {
-      // Cola de espera de mesa en la entrada (debajo de la flecha ENTRADA).
       const idx = resources.mesa.queueIds.indexOf(customer.id);
       if (idx === -1) {
-        // Llegando (aún no en cola).
         return { x: 60, y: 175 };
       }
       return { x: 70 + idx * 22, y: 175 };
@@ -85,10 +73,6 @@ export function positionForCustomer(
     case 'waiting_waiter':
     case 'ordering':
     case 'eating': {
-      // Sentado en su mesa (todas estas etapas pasan en la misma mesa).
-      // Si por alguna razón no tiene tableIndex válido, mandamos al cliente
-      // a un punto neutral fuera del grid de mesas para no superponerlo
-      // visualmente sobre otro cliente.
       const i = customer.tableIndex;
       if (i === undefined || i < 0 || i >= layout.tables.length) {
         return { x: 50, y: 480 };
@@ -98,7 +82,6 @@ export function positionForCustomer(
     }
     case 'waiting_food':
     case 'cooking': {
-      // Cola / servicio de cocina (a la izquierda de la cocina).
       const idx = resources.cocinero.queueIds.indexOf(customer.id);
       if (idx === -1) {
         return { x: 580, y: 100 };
@@ -113,8 +96,6 @@ export function positionForCustomer(
       return { x: 60 + idx * 24, y: 390 };
     }
     case 'paying': {
-      // Distribuir al cliente pagando en uno de los slots de caja, para que
-      // se vea claramente DENTRO de la card de Cajas.
       const slotCount = layout.cashierSlots.length;
       if (slotCount === 0) return { x: 200, y: 430 };
       const slotIndex =
@@ -137,13 +118,13 @@ export function colorForStage(stage: Customer['stage']): string {
     case 'waiting_waiter':
     case 'waiting_food':
     case 'waiting_cashier':
-      return '#f59e0b'; // ámbar: esperando
+      return '#f59e0b';
     case 'ordering':
     case 'cooking':
     case 'paying':
-      return '#3b82f6'; // azul: en servicio
+      return '#3b82f6';
     case 'eating':
-      return '#10b981'; // verde: disfrutando
+      return '#10b981';
     case 'leaving':
       return '#9ca3af';
   }
@@ -174,7 +155,6 @@ export function labelForStage(stage: Customer['stage']): string {
   }
 }
 
-/** Abreviatura corta de la etapa para mostrar como etiqueta en SVG. */
 export function abbrevForStage(stage: Customer['stage']): string {
   switch (stage) {
     case 'arriving':

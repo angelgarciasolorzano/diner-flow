@@ -1,7 +1,3 @@
-// Motor de Simulación de Eventos Discretos (DES).
-// Sin librerías de simulación: la lógica se escribe a mano
-// porque es la parte que se califica en la clase.
-
 import { MinHeap } from 'mnemonist';
 import { nanoid } from 'nanoid';
 import { createRng, exponential, triangular, type Rng } from './distributions';
@@ -18,8 +14,6 @@ import type {
   TimeSeriesPoint,
 } from '../types';
 
-// --- Eventos internos del motor ---
-
 interface ArrivalEvent {
   type: 'ARRIVAL';
   time: number;
@@ -31,8 +25,8 @@ interface StageEndEvent {
   time: number;
   customerId: string;
   serviceStage: 'ordering' | 'cooking' | 'eating' | 'paying';
-  serviceTime: number; // duración de este servicio
-  queueWaitBefore: number; // tiempo que esperó en cola antes de este servicio
+  serviceTime: number;
+  queueWaitBefore: number;
 }
 
 type SimEvent = ArrivalEvent | StageEndEvent;
@@ -41,14 +35,11 @@ export class Simulation {
   clock = 0;
   customers = new Map<string, Customer>();
 
-  // Pool de recursos (4 tipos, capacidades modificables en vivo).
   meseros: ResourcePool;
   cocineros: ResourcePool;
   mesas: ResourcePool;
   cajas: ResourcePool;
 
-  // Tablas indexadas 0..numMesas-1 → id de cliente sentado o null.
-  // (Las mesas son visualmente distinguibles aunque operativamente idénticas.)
   tables: (string | null)[] = [];
 
   readonly stats = new StatsCollector();
@@ -58,7 +49,6 @@ export class Simulation {
     (a, b) => a.time - b.time,
   );
 
-  // Series temporales (para sparklines).
   private readonly series: TimeSeriesPoint[] = [];
 
   constructor(
@@ -75,9 +65,6 @@ export class Simulation {
     this.scheduleNextArrival(0);
   }
 
-  // ---------- API pública ----------
-
-  /** Avanza el reloj y procesa eventos hasta que clock ≥ target (síncrono). */
   runUntil(target: number): void {
     while (true) {
       const next = this.eventQueue.peek();
@@ -89,7 +76,6 @@ export class Simulation {
     this.clock = target;
   }
 
-  /** Cambia la capacidad de un recurso (en caliente, sin expulsar a nadie en servicio). */
   setCapacity(kind: ResourceKind, newCapacity: number): void {
     const pool = this.pool(kind);
     const oldCapacity = pool.capacity;
@@ -110,7 +96,6 @@ export class Simulation {
     }
   }
 
-  /** Reinicia la simulación con la misma configuración. */
   reset(seed?: number): void {
     this.clock = 0;
     this.customers.clear();
@@ -128,7 +113,6 @@ export class Simulation {
     this.scheduleNextArrival(0);
   }
 
-  /** Snapshot del estado actual para la UI. */
   snapshot(): {
     clock: number;
     customers: Customer[];
@@ -138,7 +122,6 @@ export class Simulation {
     tableOccupants: (string | null)[];
     numMesas: number;
   } {
-    // Acumular utilización hasta el reloj actual antes de calcular las KPIs.
     this.meseros.accumulateUtilization(this.clock);
     this.cocineros.accumulateUtilization(this.clock);
     this.mesas.accumulateUtilization(this.clock);
@@ -179,7 +162,6 @@ export class Simulation {
     };
   }
 
-  /** Muestrea las series temporales. Llamar periódicamente. */
   sampleSeries(): void {
     const point = this.stats.sample(this.clock, {
       mesero: this.meseros,
@@ -192,8 +174,6 @@ export class Simulation {
       this.series.shift();
     }
   }
-
-  // ---------- Manejo de eventos ----------
 
   private handle(event: SimEvent): void {
     if (event.type === 'ARRIVAL') {
@@ -212,8 +192,6 @@ export class Simulation {
     };
     this.customers.set(event.customerId, customer);
     this.scheduleNextArrival(event.time);
-    // Primero: intentar asignar una mesa. Si hay, sentar al cliente y pasar a esperar mesero.
-    // Si no, queda en 'waiting_table' (en la entrada, haciendo cola para mesa).
     if (this.mesas.tryAssign(customer.id)) {
       this.assignTableIndex(customer);
       customer.stage = 'waiting_waiter';
@@ -225,7 +203,6 @@ export class Simulation {
     }
   }
 
-  /** Pide un mesero para un cliente ya sentado. Si hay libre, empieza 'ordering'; si no, queda en 'waiting_waiter'. */
   private requestMesero(customer: Customer): void {
     const pool = this.pool('mesero');
     if (pool.tryAssign(customer.id)) {
@@ -233,10 +210,6 @@ export class Simulation {
     }
   }
 
-  /**
-   * Pone al cliente en cola para `resourceKind` o, si hay capacidad libre,
-   * le asigna el recurso y agenda el fin del servicio.
-   */
   private requestResource(
     customer: Customer,
     queueStage: CustomerStage,
@@ -252,7 +225,6 @@ export class Simulation {
     }
   }
 
-  /** Programa el fin del servicio actual del cliente. */
   private startService(
     customer: Customer,
     serviceStage: CustomerStage,
@@ -292,9 +264,6 @@ export class Simulation {
     const resourceKind = this.resourceFor(event.serviceStage);
     const pool = this.pool(resourceKind);
 
-    // Para mesa NO liberamos aquí: la liberación y la promoción del siguiente
-    // 'waiting_table' se hace de forma atómica en `releaseMesaAndAdvance`
-    // (la promoción es especial: el promovido NO está comiendo, va a waiting_waiter).
     if (resourceKind !== 'mesa') {
       const promotedId = pool.release();
       if (promotedId) {
@@ -306,7 +275,6 @@ export class Simulation {
       }
     }
 
-    // Hacer avanzar al cliente actual a la siguiente etapa.
     this.advanceAfterService(customer, event);
   }
 
@@ -323,7 +291,6 @@ export class Simulation {
     }
   }
 
-  /** Reanuda el servicio de un cliente que estaba en cola. */
   private resumeService(
     customer: Customer,
     stage: StageEndEvent['serviceStage'],
@@ -351,7 +318,6 @@ export class Simulation {
   ): void {
     switch (event.serviceStage) {
       case 'ordering':
-        // Terminó de pedir → enviar orden a cocina (sigue sentado en su mesa).
         this.requestResource(
           customer,
           'waiting_food',
@@ -361,12 +327,9 @@ export class Simulation {
         );
         break;
       case 'cooking':
-        // Comida lista → comer en su mesa (no cambia de mesa).
         this.startService(customer, 'eating', this.params.eatingTime, 0);
         break;
       case 'eating':
-        // Terminó de comer → liberar mesa (promoviendo al siguiente en cola de mesa)
-        // y luego ir a pagar.
         this.releaseMesaAndAdvance(customer);
         this.requestResource(
           customer,
@@ -377,7 +340,6 @@ export class Simulation {
         );
         break;
       case 'paying':
-        // Salió del sistema.
         customer.stage = 'leaving';
         customer.finishedAt = this.clock;
         customer.totalTimeInSystem = this.clock - customer.arrivedAt;
@@ -390,24 +352,16 @@ export class Simulation {
     }
   }
 
-  /**
-   * Libera la mesa del cliente y, si había alguien en cola de mesa
-   * ('waiting_table'), lo sienta y le pide un mesero.
-   * Este es el ÚNICO punto donde se libera una mesa (evita doble release).
-   */
   private releaseMesaAndAdvance(customer: Customer): void {
-    // Limpiar el slot de la mesa (buscamos por id por si tableIndex quedó sucio).
     const idx = this.tables.indexOf(customer.id);
     if (idx >= 0) {
       this.tables[idx] = null;
     }
     customer.tableIndex = undefined;
-    // Liberar la mesa. Si hay alguien en cola, promover.
     const promotedId = this.mesas.release();
     if (promotedId) {
       const promoted = this.customers.get(promotedId);
       if (promoted) {
-        // Sentamos al promovido y le pedimos mesero.
         this.assignTableIndex(promoted);
         promoted.stage = 'waiting_waiter';
         promoted.stageStartedAt = this.clock;
@@ -424,7 +378,6 @@ export class Simulation {
     }
   }
 
-  /** Promueve clientes en cola de un recurso cuando aumenta su capacidad. */
   private promoteQueue(kind: ResourceKind): void {
     const pool = this.pool(kind);
     while (pool.busy < pool.capacity) {
@@ -438,7 +391,6 @@ export class Simulation {
       } else if (kind === 'cocinero') {
         this.startService(customer, 'cooking', this.params.cookingTime, wait);
       } else if (kind === 'mesa') {
-        // Subimos capacidad de mesa: sentar al siguiente 'waiting_table' y pedir mesero.
         this.assignTableIndex(customer);
         customer.stage = 'waiting_waiter';
         customer.stageStartedAt = this.clock;

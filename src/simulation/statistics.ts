@@ -1,22 +1,19 @@
-// Recolector de estadísticas: W, L, ρ, throughput, series temporales.
-
 import type { Kpis, ResourceKind, TimeSeriesPoint } from '../types';
 import type { ResourcePool } from './resources';
 
 const ALL_KINDS: ResourceKind[] = ['mesero', 'cocinero', 'mesa', 'caja'];
 
 export class StatsCollector {
-  private finishedTotalTime: number[] = []; // W de cada cliente que salió
-  private queueWaitSamples: number[] = []; // Wq por cliente (suma de esperas en cola)
+  private finishedTotalTime: number[] = [];
+  private queueWaitSamples: number[] = [];
 
-  private readonly maxSeriesPoints = 240; // ~4 minutos simulados a 1 muestra/segundo real
+  private readonly maxSeriesPoints = 240;
 
   recordFinish(totalTimeInSystem: number, queueWaitSum: number): void {
     this.finishedTotalTime.push(totalTimeInSystem);
     this.queueWaitSamples.push(queueWaitSum);
   }
 
-  /** Promedio de W (tiempo total en sistema) entre clientes que ya salieron. */
   averageTimeInSystem(): number {
     if (this.finishedTotalTime.length === 0) return 0;
     const sum = this.finishedTotalTime.reduce((a, b) => a + b, 0);
@@ -33,7 +30,6 @@ export class StatsCollector {
     return this.finishedTotalTime.length;
   }
 
-  /** Acumula utilización de cada recurso al instante `now`. Llamar en cada paso del reloj. */
   sample(
     now: number,
     resources: Record<ResourceKind, ResourcePool>,
